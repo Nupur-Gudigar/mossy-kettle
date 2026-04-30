@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Mossy Kettle — A Woodland Café</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ─── Reset & Variables ────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream:        #f7f3ea;
+            --cream-mid:    #ede5d0;
+            --cream-dark:   #d9c9b0;
+            --brown-light:  #c4a882;
+            --brown:        #8b6244;
+            --brown-dark:   #5c3d1e;
+            --brown-deep:   #3a2410;
+            --green-pale:   #c8d9b8;
+            --green-light:  #8aaa72;
+            --green:        #5a7a42;
+            --green-dark:   #3d5c2e;
+            --green-deep:   #1e3010;
+            --gold:         #c9903d;
+            --gold-light:   #e8b86d;
+            --mushroom:     #b89878;
+            --text-dark:    #3a2c1e;
+            --text-medium:  #6b5040;
+            --text-light:   #9a7a60;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--cream);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* ─── Navbar ───────────────────────────────────────────────────── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1.25rem 2.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.4s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(247, 243, 234, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 2px 24px rgba(58, 36, 16, 0.12);
+            padding: 0.85rem 2.5rem;
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+            color: var(--cream);
+            text-decoration: none;
+            transition: color 0.4s;
+            white-space: nowrap;
+        }
+        nav.scrolled .nav-logo { color: var(--brown-dark); }
+
+        .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+
+        .nav-links a {
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: rgba(247,243,234,0.85);
+            transition: color 0.3s;
+            position: relative;
+        }
+        nav.scrolled .nav-links a { color: var(--brown); }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 2px;
+            background: var(--green-light);
+            transition: width 0.3s;
+            border-radius: 2px;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* hamburger */
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; padding: 4px; background: none; border: none;
+        }
+        .hamburger span {
+            display: block; width: 24px; height: 2px;
+            background: var(--cream);
+            border-radius: 2px; transition: all 0.35s;
+        }
+        nav.scrolled .hamburger span { background: var(--brown-dark); }
+
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* mobile overlay menu */
+        .mobile-menu {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(30, 48, 16, 0.97);
+            z-index: 999;
+            flex-direction: column; align-items: center; justify-content: center;
+            gap: 2.5rem;
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a {
+            font-family: 'Cormorant Garant', serif;
+            font-size: 3rem; color: var(--cream);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .mobile-menu a:hover { color: var(--gold-light); }
+
+        /* ─── Fairy Lights ─────────────────────────────────────────────── */
+        .fairy-lights-bar {
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 70px; pointer-events: none; z-index: 5;
+            overflow: hidden;
+        }
+        .fairy-wire {
+            position: absolute;
+            top: 14px; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(184,152,96,0.6) 5%,
+                rgba(184,152,96,0.6) 95%,
+                transparent 100%
+            );
+        }
+        .fairy-light {
+            position: absolute;
+            width: 9px; height: 12px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transform: translateX(-50%);
+            animation: twinkle var(--dur, 2s) ease-in-out infinite var(--del, 0s);
+        }
+        .fairy-light::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: 50%;
+            transform: translateX(-50%);
+            width: 2px; height: 4px;
+            background: rgba(184,152,96,0.7);
+            border-radius: 1px;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 1;   filter: brightness(1.1); }
+            40%       { opacity: 0.2; filter: brightness(0.4); }
+            60%       { opacity: 0.5; filter: brightness(0.7); }
+        }
+
+        /* ─── Hero ─────────────────────────────────────────────────────── */
+        #hero {
+            position: relative; min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 6rem 2rem 4rem;
+            overflow: hidden;
+            background:
+                url('mossy-cafe.jpg') center center / cover no-repeat;
+        }
+
+        /* dark green overlay so text stays legible */
+        #hero::after {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none; z-index: 1;
+            background:
+                linear-gradient(to bottom,
+                    rgba(10,22,6,.55) 0%,
+                    rgba(20,38,10,.45) 50%,
+                    rgba(10,22,6,.65) 100%);
+        }
+
+        /* floating bg icons */
+        .hero-float {
+            position: absolute; font-size: 4rem;
+            opacity: 0.12; pointer-events: none; z-index: 2;
+            animation: floatBob var(--fd, 7s) ease-in-out infinite var(--fl, 0s);
+        }
+        @keyframes floatBob {
+            0%,100% { transform: translateY(0)   rotate(var(--fr,0deg)); }
+            50%      { transform: translateY(-18px) rotate(var(--fr,0deg)); }
+        }
+
+        .hero-content { position: relative; z-index: 3; }
+
+        .hero-eyebrow {
+            font-size: 0.78rem; letter-spacing: 0.35em; text-transform: uppercase;
+            color: var(--green-light); margin-bottom: 1rem;
+            animation: fadeSlide 1s ease 0.2s both;
+        }
+        .hero-title {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: clamp(4rem, 12vw, 9rem);
+            color: var(--cream); line-height: 0.95;
+            letter-spacing: 0.02em;
+            text-shadow: 0 6px 40px rgba(0,0,0,.45);
+            margin-bottom: 0.8rem;
+            animation: fadeSlide 1s ease 0.4s both;
+        }
+        .hero-tagline {
+            font-family: 'Cormorant Garant', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: clamp(1.2rem, 2.8vw, 1.75rem);
+            color: var(--cream-mid); max-width: 500px;
+            line-height: 1.55; margin-bottom: 2.8rem;
+            letter-spacing: 0.01em;
+            animation: fadeSlide 1s ease 0.6s both;
+        }
+        .hero-cta {
+            display: inline-block;
+            padding: 0.85rem 2.8rem;
+            border: 1.5px solid rgba(237,229,208,.65);
+            color: var(--cream); text-decoration: none;
+            font-family: 'Lato', sans-serif;
+            font-weight: 700; font-size: 0.75rem;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.35s;
+            animation: fadeSlide 1s ease 0.8s both;
+        }
+        .hero-cta:hover {
+            background: var(--cream); color: var(--brown-dark);
+            border-color: var(--cream);
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-arrow {
+            position: absolute; bottom: 2.2rem; left: 50%;
+            transform: translateX(-50%);
+            color: rgba(247,243,234,.45); font-size: 1.4rem; z-index: 3;
+            animation: arrowBounce 2.2s ease-in-out infinite;
+        }
+        @keyframes arrowBounce {
+            0%,100% { transform: translateX(-50%) translateY(0); }
+            50%      { transform: translateX(-50%) translateY(9px); }
+        }
+
+        /* wave divider */
+        .wave-top {
+            position: relative; overflow: hidden; line-height: 0;
+            background: var(--cream);
+        }
+        .wave-top svg { display: block; }
+
+        /* ─── Shared Section Styles ────────────────────────────────────── */
+        section { padding: 5.5rem 2rem; }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .section-header { text-align: center; margin-bottom: 3.5rem; }
+
+        .section-eyebrow {
+            font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase;
+            color: var(--green); margin-bottom: 0.8rem;
+        }
+        .section-title {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: clamp(2.6rem, 5vw, 4.2rem);
+            color: var(--brown-dark); line-height: 1.05;
+            letter-spacing: 0.01em;
+        }
+
+        /* leaf divider */
+        .leaf-divider {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.85rem; margin: 1.4rem auto; max-width: 280px;
+        }
+        .leaf-divider::before, .leaf-divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: var(--green-light); opacity: 0.45;
+        }
+        .leaf-divider span { font-size: 1.1rem; }
+
+        /* ─── Menu Section ─────────────────────────────────────────────── */
+        #menu { background: var(--cream); }
+
+        .menu-tabs {
+            display: flex; justify-content: center; gap: 1rem;
+            margin-bottom: 3rem; flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 0.65rem 2.2rem;
+            border: 2px solid var(--green-light);
+            background: transparent; color: var(--green);
+            font-family: 'Lato', sans-serif; font-weight: 700;
+            font-size: 0.9rem; border-radius: 50px; cursor: pointer;
+            transition: all 0.3s; letter-spacing: 0.03em;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--green); color: var(--cream);
+            border-color: var(--green);
+        }
+
+        .menu-panel { display: none; }
+        .menu-panel.active { display: block; }
+
+        .menu-category { margin-bottom: 3.5rem; }
+
+        .category-heading {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 2.2rem; color: var(--brown);
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 0.6rem;
+            max-width: 1100px; margin-left: auto; margin-right: auto;
+        }
+        .category-heading::after {
+            content: ''; flex: 1; height: 1px;
+            background: var(--cream-dark); margin-left: 0.5rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.4rem; max-width: 1100px; margin: 0 auto;
+        }
+
+        .menu-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 1.6rem 1.6rem 1.4rem;
+            border: 1px solid var(--cream-dark);
+            box-shadow: 0 3px 18px rgba(58,36,16,.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .menu-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--green-light), var(--gold-light));
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 40px rgba(58,36,16,.11);
+        }
+        .card-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .card-name {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 1.25rem; color: var(--brown-dark);
+            margin-bottom: 0.4rem; letter-spacing: 0.01em;
+        }
+        .card-desc {
+            font-size: 0.87rem; color: var(--text-light);
+            line-height: 1.7; margin-bottom: 0.9rem;
+        }
+        .card-price {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 1.4rem; color: var(--green);
+        }
+
+        /* ─── About Section ────────────────────────────────────────────── */
+        #about {
+            background: var(--green-dark);
+            position: relative; overflow: hidden;
+        }
+        #about::before {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+            opacity: 0.55;
+        }
+
+        .about-inner { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; text-align: center; }
+
+        #about .section-eyebrow { color: var(--green-light); }
+        #about .section-title  { color: var(--cream); }
+
+        .about-icons { display: flex; justify-content: center; gap: 1.5rem; font-size: 2.2rem; margin: 2rem 0; }
+
+        .about-story {
+            font-family: 'Cormorant Garant', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+            line-height: 1.9; color: var(--cream-mid);
+        }
+        .about-story p + p { margin-top: 1.6rem; }
+
+        .about-values {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 1.5rem; margin-top: 3.5rem;
+        }
+        .value-card { text-align: center; }
+        .value-icon { font-size: 2.1rem; margin-bottom: 0.5rem; }
+        .value-title {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 1.55rem; color: var(--cream); margin-bottom: 0.3rem;
+        }
+        .value-text { font-size: 0.82rem; color: var(--green-pale); line-height: 1.6; }
+
+        /* ─── Hours & Location ─────────────────────────────────────────── */
+        #hours { background: var(--cream-mid); }
+
+        .hours-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 2rem; max-width: 860px; margin: 0 auto;
+        }
+        .info-card {
+            background: var(--cream); border-radius: 22px;
+            padding: 2.4rem 2.2rem; border: 1px solid var(--cream-dark);
+            box-shadow: 0 4px 28px rgba(58,36,16,.07);
+            text-align: center;
+        }
+        .info-card-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+        .info-card-title {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 2rem; color: var(--brown-dark); margin-bottom: 1.4rem;
+        }
+
+        .hours-list { list-style: none; text-align: left; }
+        .hours-list li {
+            display: flex; justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 0;
+            border-bottom: 1px dashed var(--cream-dark);
+            font-size: 0.88rem; color: var(--text-medium);
+            gap: 1rem;
+        }
+        .hours-list li:last-child { border-bottom: none; }
+        .hours-list .day { font-weight: 700; color: var(--brown); white-space: nowrap; }
+        .hours-list .closed { color: var(--text-light); font-style: italic; }
+        .hours-note {
+            margin-top: 1.3rem; font-size: 0.78rem;
+            color: var(--text-light); font-style: italic; line-height: 1.6;
+        }
+
+        .location-address {
+            font-size: 0.95rem; color: var(--text-medium);
+            line-height: 1.9; margin-bottom: 1.4rem;
+        }
+        .location-hint {
+            font-size: 0.82rem; color: var(--text-light);
+            font-style: italic; margin-bottom: 1.2rem; line-height: 1.6;
+        }
+        .directions-btn {
+            display: inline-block;
+            padding: 0.65rem 1.7rem;
+            background: var(--green); color: var(--cream);
+            text-decoration: none; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 700;
+            transition: background 0.3s;
+        }
+        .directions-btn:hover { background: var(--green-dark); }
+
+        .contact-info {
+            margin-top: 1.5rem; padding-top: 1.5rem;
+            border-top: 1px dashed var(--cream-dark);
+        }
+        .contact-info p {
+            font-size: 0.88rem; color: var(--text-medium);
+            margin-bottom: 0.4rem;
+        }
+
+        /* ─── Footer ───────────────────────────────────────────────────── */
+        footer {
+            background: var(--brown-deep);
+            padding: 3.5rem 2rem 2.5rem;
+            text-align: center;
+        }
+        .footer-logo {
+            font-family: 'Cormorant Garant', serif;
+            font-weight: 600;
+            font-size: 2.8rem; color: var(--cream); margin-bottom: 0.4rem;
+            letter-spacing: 0.02em;
+        }
+        .footer-sub {
+            font-size: 0.85rem; color: var(--mushroom);
+            font-style: italic; margin-bottom: 2.2rem;
+        }
+
+        .social-links {
+            display: flex; justify-content: center; flex-wrap: wrap;
+            gap: 0.85rem; margin-bottom: 2rem;
+        }
+        .social-link {
+            display: flex; align-items: center; gap: 0.45rem;
+            padding: 0.55rem 1.3rem;
+            border: 1px solid rgba(200,180,150,.28);
+            border-radius: 50px;
+            color: var(--cream-dark); text-decoration: none;
+            font-size: 0.82rem; font-weight: 600;
+            letter-spacing: 0.04em;
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .social-link:hover { color: var(--gold-light); border-color: var(--gold-light); }
+
+        .footer-rule { height: 1px; background: rgba(200,180,150,.14); margin: 0 auto 1.5rem; max-width: 360px; }
+        .footer-copy { font-size: 0.78rem; color: var(--mushroom); opacity: 0.65; margin-bottom: 0.4rem; }
+        .footer-deco { font-size: 1rem; margin-top: 0.6rem; opacity: 0.5; }
+
+        /* ─── Scroll Fade-in Animations ────────────────────────────────── */
+        .reveal {
+            opacity: 0; transform: translateY(28px);
+            transition: opacity 0.75s ease, transform 0.75s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-d1 { transition-delay: 0.1s; }
+        .reveal-d2 { transition-delay: 0.2s; }
+        .reveal-d3 { transition-delay: 0.3s; }
+        .reveal-d4 { transition-delay: 0.4s; }
+
+        /* ─── Responsive ───────────────────────────────────────────────── */
+        @media (max-width: 720px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            nav { padding: 1rem 1.5rem; }
+            nav.scrolled { padding: 0.75rem 1.5rem; }
+            section { padding: 4rem 1.4rem; }
+            .about-icons { font-size: 1.7rem; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════ -->
+<nav id="navbar">
+    <a href="#hero" class="nav-logo">The Mossy Kettle</a>
+
+    <ul class="nav-links">
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#hours">Visit Us</a></li>
+    </ul>
+
+    <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- Mobile overlay -->
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true">
+    <a href="#menu"  onclick="closeMobile()">Menu</a>
+    <a href="#about" onclick="closeMobile()">Our Story</a>
+    <a href="#hours" onclick="closeMobile()">Visit Us</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════ -->
+<section id="hero">
+    <!-- Fairy lights bar -->
+    <div class="fairy-lights-bar" id="fairyBar">
+        <div class="fairy-wire"></div>
+    </div>
+
+    <!-- Floating decoration icons -->
+    <div class="hero-float" style="top:14%;left:7%;  --fd:7.5s;--fl:0s;  --fr:-12deg">🍄</div>
+    <div class="hero-float" style="top:68%;left:5%;  --fd:9s;  --fl:1.2s;--fr: 8deg">🌿</div>
+    <div class="hero-float" style="top:18%;right:7%; --fd:6.8s;--fl:0.4s;--fr: 14deg">🍄</div>
+    <div class="hero-float" style="top:72%;right:6%; --fd:8.5s;--fl:2s;  --fr:-6deg">✨</div>
+    <div class="hero-float" style="top:82%;left:22%;--fd:7s;  --fl:1.7s;--fr: 0deg">🌱</div>
+    <div class="hero-float" style="top:30%;right:18%;--fd:8s; --fl:3s;  --fr:18deg">🌿</div>
+    <div class="hero-float" style="top:50%;left:15%;--fd:7.2s;--fl:0.8s;--fr:-3deg">🍂</div>
+
+    <div class="hero-content">
+        <p class="hero-eyebrow">✦ &nbsp; A woodland retreat &nbsp; ✦</p>
+        <h1 class="hero-title">The Mossy Kettle</h1>
+        <p class="hero-tagline">Where every cup holds a little bit of magic</p>
+        <a href="#menu" class="hero-cta">Explore Our Menu</a>
+    </div>
+
+    <div class="scroll-arrow">↓</div>
+</section>
+
+<!-- wave divider -->
+<div class="wave-top" style="margin-top:-2px">
+    <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:70px">
+        <path d="M0,0 C240,70 480,0 720,50 C960,100 1200,20 1440,50 L1440,0 Z"
+              fill="#1e3010"/>
+    </svg>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     MENU
+════════════════════════════════════════════════════ -->
+<section id="menu">
+    <div class="section-header reveal">
+        <p class="section-eyebrow">🍵 &nbsp; nourishment for wanderers</p>
+        <h2 class="section-title">Our Little Menu</h2>
+        <div class="leaf-divider"><span>🌿</span></div>
+    </div>
+
+    <div class="menu-tabs">
+        <button class="tab-btn active" data-tab="drinks">🫖 &nbsp; To Drink</button>
+        <button class="tab-btn"        data-tab="food">🍞 &nbsp; To Eat</button>
+    </div>
+
+    <!-- ── DRINKS ── -->
+    <div class="menu-panel active" id="tab-drinks">
+
+        <div class="menu-category">
+            <h3 class="category-heading">🌸 Herbal Teas</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">🌼</div>
+                    <h4 class="card-name">Wildflower Chamomile</h4>
+                    <p class="card-desc">Delicate chamomile with dried lavender and a drizzle of raw honey. Like a sunlit meadow in a cup.</p>
+                    <span class="card-price">£3.50</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">🍓</div>
+                    <h4 class="card-name">Forest Berry Blend</h4>
+                    <p class="card-desc">Rosehip, hibiscus, and wild strawberry leaf — rosy, tart, and full of woodland colour.</p>
+                    <span class="card-price">£3.75</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🌱</div>
+                    <h4 class="card-name">Nettle &amp; Mint</h4>
+                    <p class="card-desc">Freshly foraged nettle with spearmint and lemon verbena. Earthy, bright, and deeply restorative.</p>
+                    <span class="card-price">£3.50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3 class="category-heading">🍄 Mushroom Lattes</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">🍄</div>
+                    <h4 class="card-name">Reishi Latte</h4>
+                    <p class="card-desc">Earthy reishi powder with oat milk and a whisper of cinnamon. Calm, grounding, deeply cozy.</p>
+                    <span class="card-price">£4.50</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">☕</div>
+                    <h4 class="card-name">Chaga Cappuccino</h4>
+                    <p class="card-desc">Rich chaga extract with espresso and steamed hazelnut milk, dusted with raw cacao.</p>
+                    <span class="card-price">£4.75</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🍵</div>
+                    <h4 class="card-name">Lion's Mane Matcha</h4>
+                    <p class="card-desc">Ceremonial matcha with lion's mane powder and vanilla oat milk. Clarity in vivid green.</p>
+                    <span class="card-price">£5.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3 class="category-heading">🍯 Honey Drinks</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">🌸</div>
+                    <h4 class="card-name">Honey Lavender Latte</h4>
+                    <p class="card-desc">Espresso with house-made lavender honey syrup and silky oat milk. Dreamy and floral.</p>
+                    <span class="card-price">£4.75</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">✨</div>
+                    <h4 class="card-name">Golden Milk</h4>
+                    <p class="card-desc">Turmeric, ginger, black pepper and wildflower honey in warm coconut milk. Ancient and glowing.</p>
+                    <span class="card-price">£4.25</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🍋</div>
+                    <h4 class="card-name">Bee's Knees Lemonade</h4>
+                    <p class="card-desc">Fresh lemon with elderflower and honeycomb, served cold with a sprig of thyme.</p>
+                    <span class="card-price">£4.00</span>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /drinks -->
+
+    <!-- ── FOOD ── -->
+    <div class="menu-panel" id="tab-food">
+
+        <div class="menu-category">
+            <h3 class="category-heading">🫐 Freshly Baked Scones</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">💜</div>
+                    <h4 class="card-name">Lavender Honey Scone</h4>
+                    <p class="card-desc">Buttery scone with culinary lavender and a local honey glaze. Served with clotted cream and berry jam.</p>
+                    <span class="card-price">£4.00</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">🍓</div>
+                    <h4 class="card-name">Forest Berry Scone</h4>
+                    <p class="card-desc">Studded with dried blueberries and wild strawberries — a wholesome, cozy morning treat.</p>
+                    <span class="card-price">£4.00</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🌿</div>
+                    <h4 class="card-name">Rosemary &amp; Sea Salt</h4>
+                    <p class="card-desc">A savoury scone with fresh rosemary and sea salt flakes. Perfect alongside a pot of nettle tea.</p>
+                    <span class="card-price">£3.75</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3 class="category-heading">🍄 Mushroom Toast</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">🍄</div>
+                    <h4 class="card-name">Wild Mushroom &amp; Herb</h4>
+                    <p class="card-desc">Foraged oyster and shiitake on sourdough with thyme, garlic butter, and a soft poached egg.</p>
+                    <span class="card-price">£8.50</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">🖤</div>
+                    <h4 class="card-name">Truffle &amp; Cream</h4>
+                    <p class="card-desc">Mushroom cream sauce with black truffle oil on dark rye. Topped with crispy sage and cracked pepper.</p>
+                    <span class="card-price">£9.50</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🧀</div>
+                    <h4 class="card-name">Miso Mushroom Melt</h4>
+                    <p class="card-desc">White miso-glazed mushrooms with aged cheddar on seeded toast, finished with sesame and spring onion.</p>
+                    <span class="card-price">£9.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3 class="category-heading">🌲 Forest Cakes</h3>
+            <div class="menu-grid">
+                <div class="menu-card reveal reveal-d1">
+                    <div class="card-icon">🪵</div>
+                    <h4 class="card-name">Mossy Log Cake</h4>
+                    <p class="card-desc">Dark chocolate sponge with matcha moss cream and crushed hazelnut "soil". A slice of the forest floor.</p>
+                    <span class="card-price">£5.50</span>
+                </div>
+                <div class="menu-card reveal reveal-d2">
+                    <div class="card-icon">🍄</div>
+                    <h4 class="card-name">Fairy Ring Tart</h4>
+                    <p class="card-desc">Almond frangipane tart with meringue mushrooms arranged in a fairy ring. Whimsical and wonderful.</p>
+                    <span class="card-price">£5.75</span>
+                </div>
+                <div class="menu-card reveal reveal-d3">
+                    <div class="card-icon">🌸</div>
+                    <h4 class="card-name">Elderflower Cake</h4>
+                    <p class="card-desc">Light lemon sponge with elderflower drizzle and pressed wildflower decoration. Ethereal and bright.</p>
+                    <span class="card-price">£5.25</span>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /food -->
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════════════════ -->
+<!-- wave into about -->
+<div style="line-height:0;background:var(--cream);margin-bottom:-2px">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:60px;display:block">
+        <path d="M0,60 C360,0 720,60 1080,10 C1260,0 1380,40 1440,30 L1440,60 Z"
+              fill="#3d5c2e"/>
+    </svg>
+</div>
+
+<section id="about">
+    <div class="about-inner">
+        <div class="section-header reveal">
+            <p class="section-eyebrow" style="color:var(--green-light)">🌿 &nbsp; our little corner of the woods</p>
+            <h2 class="section-title" style="color:var(--cream)">The Story of The Mossy Kettle</h2>
+            <div class="leaf-divider" style="--color:var(--green-light)">
+                <span style="opacity:.6;width:80px;height:1px;background:var(--green-light);display:block"></span>
+                <span>🍄</span>
+                <span style="opacity:.6;width:80px;height:1px;background:var(--green-light);display:block"></span>
+            </div>
+        </div>
+
+        <div class="about-icons reveal">🍄 &nbsp; 🌿 &nbsp; ✨ &nbsp; 🌿 &nbsp; 🍄</div>
+
+        <div class="about-story reveal">
+            <p>Deep in the winding lanes at the edge of the village, tucked beneath the arms of an ancient oak, a little kettle began to steam. Its owner, Rowan — a herbalist with mud-stained boots and honeycomb in her pocket — had spent years gathering the wisdom of the forest. One golden autumn morning, she hung a hand-painted sign on the mossy gate, and <em>The Mossy Kettle</em> was born.</p>
+            <p>Every recipe here has a story. The mushroom latte was discovered on a misty hillside at dawn. The elderflower cake came from her grandmother's recipe box, its pages warped from decades of kitchen steam. The fairy lights were strung on opening night by the whole village, and they never came down.</p>
+            <p>We believe the best things in life are slow — slow tea, slow mornings, slow conversations with people you love. Pull up a chair, hold a warm cup, and let the forest do the rest.</p>
+        </div>
+
+        <div class="about-values reveal">
+            <div class="value-card">
+                <div class="value-icon">🌿</div>
+                <h4 class="value-title">Foraged &amp; Local</h4>
+                <p class="value-text">Ingredients sourced from local growers and ethical foragers within 30 miles of the kettle</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🍄</div>
+                <h4 class="value-title">Funghi Forward</h4>
+                <p class="value-text">Adaptogenic mushrooms woven into every corner of our menu, for mind and body</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">♻️</div>
+                <h4 class="value-title">Zero Waste</h4>
+                <p class="value-text">Compostable packaging, reclaimed wood furniture, and leftover herbs go straight to the garden</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🐝</div>
+                <h4 class="value-title">Bee-Friendly</h4>
+                <p class="value-text">Our honey comes from a local apiary — 5% of every honey drink sold goes to pollinator conservation</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     HOURS & LOCATION
+════════════════════════════════════════════════════ -->
+<!-- wave out of about -->
+<div style="line-height:0;background:var(--cream-mid);margin-top:-2px">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:60px;display:block">
+        <path d="M0,0 C360,60 900,0 1200,40 C1320,55 1400,10 1440,30 L1440,0 Z"
+              fill="#3d5c2e"/>
+    </svg>
+</div>
+
+<section id="hours">
+    <div class="section-header reveal">
+        <p class="section-eyebrow">🕯️ &nbsp; come find us</p>
+        <h2 class="section-title">Hours &amp; Location</h2>
+        <div class="leaf-divider"><span>🌿</span></div>
+    </div>
+
+    <div class="hours-grid">
+        <div class="info-card reveal reveal-d1">
+            <div class="info-card-icon">🕰️</div>
+            <h3 class="info-card-title">Opening Hours</h3>
+            <ul class="hours-list">
+                <li><span class="day">Monday</span>         <span class="closed">Closed — foraging day</span></li>
+                <li><span class="day">Tue – Fri</span>      <span>8 am – 6 pm</span></li>
+                <li><span class="day">Saturday</span>       <span>8 am – 7 pm</span></li>
+                <li><span class="day">Sunday</span>         <span>9 am – 5 pm</span></li>
+            </ul>
+            <p class="hours-note">Kitchen closes 30 minutes before closing.<br>Last tea orders are always welcome.</p>
+        </div>
+
+        <div class="info-card reveal reveal-d2">
+            <div class="info-card-icon">🗺️</div>
+            <h3 class="info-card-title">Find Us</h3>
+            <p class="location-address">
+                <strong>The Mossy Kettle</strong><br>
+                4 Fernway Lane<br>
+                Beneath the Old Oak<br>
+                Willowmere, WL3 4MK
+            </p>
+            <p class="location-hint">Look for the green door with the fern wreath.<br>If you hear the kettle, you're already close.</p>
+            <a href="#" class="directions-btn">Get Directions ↗</a>
+            <div class="contact-info">
+                <p>📞 &nbsp; 01234 567 890</p>
+                <p>✉️ &nbsp; hello@themossykettle.co</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════ -->
+<footer>
+    <div class="footer-logo">The Mossy Kettle</div>
+    <p class="footer-sub">Where every cup holds a little bit of magic ✨</p>
+
+    <div class="social-links">
+        <a href="#" class="social-link">📸 &nbsp; Instagram</a>
+        <a href="#" class="social-link">🌸 &nbsp; TikTok</a>
+        <a href="#" class="social-link">🍄 &nbsp; Pinterest</a>
+        <a href="#" class="social-link">☕ &nbsp; Facebook</a>
+    </div>
+
+    <div class="footer-rule"></div>
+    <p class="footer-copy">© 2024 The Mossy Kettle &nbsp;·&nbsp; Crafted with love, oat milk, and forest magic</p>
+    <p class="footer-deco">🍄 &nbsp; 🌿 &nbsp; ✨ &nbsp; 🍵 &nbsp; 🌸</p>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ── Mobile menu ── */
+const hamburger   = document.getElementById('hamburger');
+const mobileMenu  = document.getElementById('mobileMenu');
+
+hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+});
+
+function closeMobile() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+/* ── Menu tabs ── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
+/* ── Fairy lights ── */
+function buildFairyLights() {
+    const bar    = document.getElementById('fairyBar');
+    const colors = [
+        ['#ffd280','#ffd280'], ['#ffbe5c','#ffbe5c'], ['#ffc97a','#ffc97a'],
+        ['#ffe0a0','#ffe0a0'], ['#ffcf6e','#ffcf6e'], ['#f5c060','#f5c060'],
+        ['#ffd966','#ffd966'], ['#ffca80','#ffca80'],
+    ];
+    const count  = Math.max(14, Math.floor(window.innerWidth / 36));
+
+    // remove old lights (keep wire)
+    bar.querySelectorAll('.fairy-light').forEach(l => l.remove());
+
+    for (let i = 0; i < count; i++) {
+        const t    = i / (count - 1);                  // 0 → 1 across width
+        const sag  = Math.sin(t * Math.PI) * 28;       // parabolic wire sag
+        const [bg, glow] = colors[i % colors.length];
+        const dur  = (1.4 + Math.random() * 2.2).toFixed(2);
+        const del  = (Math.random() * 3.5).toFixed(2);
+
+        const el = document.createElement('div');
+        el.className = 'fairy-light';
+        el.style.cssText = [
+            `left:${(t * 100).toFixed(1)}%`,
+            `top:${(12 + sag).toFixed(1)}px`,
+            `background:${bg}`,
+            `box-shadow:0 0 5px 2px ${glow},0 0 14px ${glow}`,
+            `--dur:${dur}s`,
+            `--del:${del}s`,
+        ].join(';');
+        bar.appendChild(el);
+    }
+}
+
+buildFairyLights();
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildFairyLights, 280);
+}, { passive: true });
+
+/* ── Scroll reveal ── */
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            revealObserver.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── Smooth close on escape ── */
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMobile();
+});
+</script>
+</body>
+</html>
